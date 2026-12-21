@@ -14,7 +14,7 @@
     h1{font-size:22px;margin:0 0 5px}.muted{color:#a9b6c8;font-size:14px;line-height:1.7}
     .panel{background:#131e30;border:1px solid #26354a;border-radius:20px;padding:20px;margin:14px 0}
     label{display:block;font-weight:650;margin:0 0 9px}
-    input[type=tel]{width:100%;padding:15px;border-radius:12px;border:1px solid #40516a;background:#0b1423;color:white;font-size:17px;direction:ltr;text-align:left}
+    input[type=tel],input[type=password]{width:100%;padding:15px;border-radius:12px;border:1px solid #40516a;background:#0b1423;color:white;font-size:17px;direction:ltr;text-align:left}
     select,button{font:inherit}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
     button{border:0;border-radius:12px;padding:13px;background:#167d61;color:white;font-weight:700;cursor:pointer}
@@ -60,6 +60,20 @@
 </main>
 <script>
 const statusEl=document.getElementById('status');
+document.getElementById('login').addEventListener('click',async()=>{
+  const loginStatus=document.getElementById('login-status');
+  const password=document.getElementById('password').value;
+  if(!password){loginStatus.textContent='أدخل كلمة المرور.';return}
+  loginStatus.textContent='جارٍ التحقق…';
+  try{
+    const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
+    const data=await response.json();
+    if(!response.ok)throw new Error(data.error||'تعذر تسجيل الدخول.');
+    document.getElementById('login-panel').hidden=true;
+    document.getElementById('app-content').hidden=false;
+  }catch(error){loginStatus.textContent=error.message}
+});
+document.getElementById('password').addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('login').click()});
 const resultEl=document.getElementById('result');
 const photoEl=document.getElementById('photo');
 let lastResult='';
