@@ -45,14 +45,16 @@
     <section class="panel">
       <p class="muted">أدخل رقمك بصيغته الدولية مع رمز الدولة. يتم إرسال الاستعلام إلى مزود RapidAPI، ولا يحفظ هذا التطبيق الرقم في قاعدة بيانات.</p>
       <label for="phone">رقم واتساب الدولي</label>
-      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="9665XXXXXXXX">
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="9665XXXXXXXX" aria-describedby="phone-help">
+      <p id="phone-help" class="muted">بعد إدخال الرقم اضغط زر «بحث الآن» أو اختر نوع الفحص من الأزرار أدناه.</p>
+      <button id="search-now" data-action="full" style="width:100%;margin-top:12px;font-size:17px">بحث الآن عن البيانات المتاحة</button>
       <label class="confirm"><input id="confirm" type="checkbox"><span>أؤكد أن الرقم يخصني أو أن لدي موافقة صريحة من صاحبه، وأفهم أن النتائج تعتمد على ما يتيحه مزود الخدمة.</span></label>
       <div class="grid">
         <button data-action="photo">صورة الملف الشخصي</button>
         <button data-action="about" class="secondary">معلومات النبذة</button>
         <button data-action="business" class="secondary">حساب الأعمال</button>
         <button data-action="devices" class="secondary">الأجهزة المرتبطة</button>
-        <button data-action="full" class="secondary">البيانات المتاحة</button>
+        <button data-action="full" class="secondary">فحص البيانات الشامل</button>
         <button data-action="privacy" class="secondary">إعدادات الخصوصية</button>
       </div>
       <div id="status" class="muted" role="status" aria-live="polite"></div>
