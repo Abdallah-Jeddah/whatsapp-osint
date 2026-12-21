@@ -23,12 +23,12 @@ MAX_REQUESTS = 8
 recent_requests = defaultdict(deque)
 
 ENDPOINTS = {
-    "photo": ("GET", "/wspic/b64"),
-    "about": ("GET", "/about"),
-    "business": ("POST", "/bizos"),
+    "photo": ("GET", "/base64-encoded-profile"),
+    "about": ("GET", "/status"),
+    "business": ("GET", "/business-insights"),
     "devices": ("GET", "/devices"),
-    "full": ("GET", "/wspic/dck"),
-    "privacy": ("GET", "/privacy"),
+    "full": ("GET", "/fetch-osint-info"),
+    "privacy": ("GET", "/privacy-settings"),
 }
 
 
@@ -117,25 +117,30 @@ def lookup():
     }
 
     try:
-        if method == "POST":
-            response = requests.post(
-                API_BASE + path,
-                headers={**headers, "Content-Type": "application/json"},
-                json={"phone": phone},
-                timeout=25,
-            )
-        else:
-            response = requests.get(
-                API_BASE + path,
-                headers=headers,
-                params={"phone": phone},
-                timeout=25,
-            )
+        response = requests.get(
+            API_BASE + path,
+            headers=headers,
+            params={"number": phone},
+            timeout=25,
+        )
         response.raise_for_status()
     except requests.Timeout:
         return jsonify(error="انتهت مهلة الاتصال بمزود الخدمة. حاول لاحقاً."), 504
     except requests.HTTPError:
-        return jsonify(error=f"رفض مزود الخدمة الطلب (HTTP {response.status_code}). تحقق من اشتراك RapidAPI."), 502
+        # Expose a safe provider status without leaking headers or credentials.
+        provider_message = ""
+        try:
+            body = response.json()
+            if isinstance(body, dict):
+                provider_message = str(body.get("Info") or body.get("message") or body.get("error") or "")
+        except ValueError:
+            provider_message = ""
+
+        if "maintenance" in provider_message.lower():
+            return jsonify(error="واجهة WhatsApp OSINT لدى المزود تحت الصيانة حالياً. أعد المحاولة لاحقاً."), 503
+        if response.status_code == 403:
+            return jsonify(error="رفض RapidAPI الطلب (HTTP 403). تحقق من اشتراك الواجهة وصلاحية المفتاح."), 502
+        return jsonify(error=f"رفض مزود الخدمة الطلب (HTTP {response.status_code})."), 502
     except requests.RequestException:
         return jsonify(error="تعذر الاتصال بمزود الخدمة حالياً."), 502
 
