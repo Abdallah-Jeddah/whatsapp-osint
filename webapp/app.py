@@ -1,15 +1,21 @@
 import base64
-import ipaddress
 import os
 import re
+import secrets
 import time
 from collections import defaultdict, deque
 
 import requests
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, render_template, request, session
 
 app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 16 * 1024
+app.config.update(
+    SECRET_KEY=os.getenv("SESSION_SECRET", secrets.token_hex(32)),
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+    MAX_CONTENT_LENGTH=16 * 1024,
+)
 API_HOST = "whatsapp-osint.p.rapidapi.com"
 API_BASE = f"https://{API_HOST}"
 WINDOW_SECONDS = 60
@@ -56,8 +62,30 @@ def health():
     return jsonify(status="ok")
 
 
+@app.post("/api/login")
+def login():
+    payload = request.get_json(silent=True) or {}
+    expected = os.getenv("APP_PASSWORD", "")
+    supplied = str(payload.get("password", ""))
+    if not expected:
+        return jsonify(error="لم يتم إعداد كلمة مرور التطبيق في Render."), 503
+    if not secrets.compare_digest(supplied, expected):
+        return jsonify(error="كلمة المرور غير صحيحة."), 401
+    session.clear()
+    session["authenticated"] = True
+    return jsonify(ok=True)
+
+
+@app.post("/api/logout")
+def logout():
+    session.clear()
+    return jsonify(ok=True)
+
+
 @app.post("/api/lookup")
 def lookup():
+    if not session.get("authenticated"):
+        return jsonify(error="سجل الدخول أولاً."), 401
     if not request.is_json:
         return jsonify(error="صيغة الطلب غير صحيحة."), 400
 
@@ -107,7 +135,6 @@ def lookup():
     except requests.Timeout:
         return jsonify(error="انتهت مهلة الاتصال بمزود الخدمة. حاول لاحقاً."), 504
     except requests.HTTPError:
-        # Do not expose provider response headers or secrets to the browser.
         return jsonify(error=f"رفض مزود الخدمة الطلب (HTTP {response.status_code}). تحقق من اشتراك RapidAPI."), 502
     except requests.RequestException:
         return jsonify(error="تعذر الاتصال بمزود الخدمة حالياً."), 502
