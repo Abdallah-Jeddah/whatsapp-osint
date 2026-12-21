@@ -127,20 +127,23 @@ def lookup():
     except requests.Timeout:
         return jsonify(error="انتهت مهلة الاتصال بمزود الخدمة. حاول لاحقاً."), 504
     except requests.HTTPError:
-        # Expose a safe provider status without leaking headers or credentials.
+        # Extract only a short provider message; never return credentials or response headers.
         provider_message = ""
         try:
             body = response.json()
             if isinstance(body, dict):
                 provider_message = str(body.get("Info") or body.get("message") or body.get("error") or "")
+            elif isinstance(body, str):
+                provider_message = body
         except ValueError:
-            provider_message = ""
+            provider_message = response.text[:240]
+        provider_message = re.sub(r"[\\r\\n\\t]+", " ", provider_message).strip()[:240]
 
         if "maintenance" in provider_message.lower():
-            return jsonify(error="واجهة WhatsApp OSINT لدى المزود تحت الصيانة حالياً. أعد المحاولة لاحقاً."), 503
+            return jsonify(error="واجهة WhatsApp OSINT لدى المزود تحت الصيانة حالياً. أعد المحاولة لاحقاً.", provider_status=response.status_code), 503
         if response.status_code == 403:
-            return jsonify(error="رفض RapidAPI الطلب (HTTP 403). تحقق من اشتراك الواجهة وصلاحية المفتاح."), 502
-        return jsonify(error=f"رفض مزود الخدمة الطلب (HTTP {response.status_code})."), 502
+            return jsonify(error="رفض RapidAPI الطلب (HTTP 403). تحقق من اشتراك الواجهة وصلاحية المفتاح.", provider_status=403, provider_message=provider_message), 502
+        return jsonify(error=f"رفض مزود الخدمة الطلب (HTTP {response.status_code}).", provider_status=response.status_code, provider_message=provider_message), 502
     except requests.RequestException:
         return jsonify(error="تعذر الاتصال بمزود الخدمة حالياً."), 502
 
