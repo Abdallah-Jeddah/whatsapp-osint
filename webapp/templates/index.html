@@ -100,7 +100,7 @@ document.querySelectorAll('[data-action]').forEach(button=>{
       lastResult=JSON.stringify(data.result,null,2);resultEl.textContent=lastResult;
       if(data.image){photoEl.src=data.image;photoEl.style.display='block'}
       statusEl.textContent='اكتمل الطلب. قد تختلف البيانات بحسب صلاحيات واشتراك مزود الخدمة.';
-    }catch(error){statusEl.textContent=error.message;resultEl.textContent='لا توجد نتيجة.'}
+    }catch(error){statusEl.textContent=error.message;resultEl.textContent='تعذر الحصول على نتيجة. راجع رسالة الخطأ أعلاه ثم أعد المحاولة لاحقاً.'}
     finally{document.querySelectorAll('[data-action]').forEach(b=>b.disabled=false)}
   });
 });
