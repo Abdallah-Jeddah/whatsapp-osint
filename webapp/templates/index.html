@@ -7,7 +7,7 @@
   <title>فاحص واتساب الشخصي</title>
   <style>
     :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
-    *{box-sizing:border-box} body{margin:0;background:#0b1220;color:#edf2f7;min-height:100vh}
+    *{box-sizing:border-box}body{margin:0;background:#0b1220;color:#edf2f7;min-height:100vh}
     main{width:min(100% - 28px,620px);margin:0 auto;padding:34px 0 48px}
     .top{display:flex;align-items:center;gap:12px;margin-bottom:24px}
     .logo{width:48px;height:48px;border-radius:16px;background:#153d35;display:grid;place-items:center;font-size:25px}
@@ -15,91 +15,94 @@
     .panel{background:#131e30;border:1px solid #26354a;border-radius:20px;padding:20px;margin:14px 0}
     label{display:block;font-weight:650;margin:0 0 9px}
     input[type=tel],input[type=password]{width:100%;padding:15px;border-radius:12px;border:1px solid #40516a;background:#0b1423;color:white;font-size:17px;direction:ltr;text-align:left}
-    select,button{font:inherit}
+    button{font:inherit;border:0;border-radius:12px;padding:13px;background:#167d61;color:white;font-weight:700;cursor:pointer}
+    button.secondary{background:#26364d;color:#edf2f7}button:disabled{opacity:.55;cursor:wait}
     .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}
-    button{border:0;border-radius:12px;padding:13px;background:#167d61;color:white;font-weight:700;cursor:pointer}
-    button.secondary{background:#26364d;color:#edf2f7}
-    button:disabled{opacity:.55;cursor:wait}
     .confirm{display:flex;gap:10px;align-items:flex-start;margin:16px 0;color:#cbd5e1;font-size:13px;line-height:1.6}
     .confirm input{width:18px;height:18px;flex:none;margin-top:2px}
-    #status{white-space:pre-wrap;line-height:1.7;font-size:14px;margin-top:15px}
+    #status,#login-status{white-space:pre-wrap;line-height:1.7;font-size:14px;margin-top:15px}
     #result{direction:ltr;text-align:left;white-space:pre-wrap;overflow-wrap:anywhere;background:#09111e;border-radius:12px;padding:14px;font:12px/1.6 ui-monospace,monospace;max-height:360px;overflow:auto}
     #photo{display:none;max-width:100%;border-radius:14px;margin:12px auto}
     .foot{font-size:12px;color:#8291a6;line-height:1.7;text-align:center;margin-top:20px}
+    [hidden]{display:none!important}
     @media(max-width:380px){.grid{grid-template-columns:1fr}}
   </style>
 </head>
 <body>
 <main>
-  <header class="top">
-    <div class="logo">🔎</div>
-    <div><h1>فاحص واتساب الشخصي</h1><div class="muted">واجهة عربية تعمل من Safari على الآيفون</div></div>
-  </header>
-  <section class="panel">
-    <p class="muted">أدخل رقمك بصيغته الدولية مع رمز الدولة. يتم إرسال الاستعلام إلى مزود RapidAPI، ولا يحفظ هذا التطبيق الرقم في قاعدة بيانات.</p>
-    <label for="phone">رقم واتساب الدولي</label>
-    <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="9665XXXXXXXX">
-    <label class="confirm"><input id="confirm" type="checkbox"><span>أؤكد أن الرقم يخصني أو أن لدي موافقة صريحة من صاحبه، وأفهم أن النتائج تعتمد على ما يتيحه مزود الخدمة.</span></label>
-    <div class="grid">
-      <button data-action="photo">صورة الملف الشخصي</button>
-      <button data-action="about" class="secondary">معلومات النبذة</button>
-      <button data-action="business" class="secondary">حساب الأعمال</button>
-      <button data-action="devices" class="secondary">الأجهزة المرتبطة</button>
-      <button data-action="full" class="secondary">البيانات المتاحة</button>
-      <button data-action="privacy" class="secondary">إعدادات الخصوصية</button>
-    </div>
-    <div id="status" class="muted" role="status" aria-live="polite"></div>
-    <img id="photo" alt="صورة الملف الشخصي">
+  <header class="top"><div class="logo">🔎</div><div><h1>فاحص واتساب الشخصي</h1><div class="muted">واجهة عربية تعمل من Safari على الآيفون</div></div></header>
+
+  <section id="login-panel" class="panel">
+    <h2 style="font-size:19px;margin-top:0">تسجيل الدخول</h2>
+    <p class="muted">أدخل كلمة مرور التطبيق للمتابعة.</p>
+    <label for="password">كلمة المرور</label>
+    <input id="password" type="password" autocomplete="current-password" placeholder="كلمة مرور التطبيق">
+    <button id="login" style="width:100%;margin-top:14px">دخول</button>
+    <div id="login-status" class="muted" role="status" aria-live="polite"></div>
   </section>
-  <section class="panel">
-    <label>النتيجة</label>
-    <pre id="result">ستظهر نتيجة الفحص هنا.</pre>
-    <button id="copy" class="secondary" style="width:100%;margin-top:12px">نسخ النتيجة</button>
-  </section>
-  <p class="foot">استخدم الفحوصات على رقمك أو بموافقة صاحبه فقط. لا يستطيع التطبيق تجاوز إعدادات الخصوصية أو ضمان توافر بيانات الحساب.</p>
+
+  <div id="app-content" hidden>
+    <section class="panel">
+      <p class="muted">أدخل رقمك بصيغته الدولية مع رمز الدولة. يتم إرسال الاستعلام إلى مزود RapidAPI، ولا يحفظ هذا التطبيق الرقم في قاعدة بيانات.</p>
+      <label for="phone">رقم واتساب الدولي</label>
+      <input id="phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="9665XXXXXXXX">
+      <label class="confirm"><input id="confirm" type="checkbox"><span>أؤكد أن الرقم يخصني أو أن لدي موافقة صريحة من صاحبه، وأفهم أن النتائج تعتمد على ما يتيحه مزود الخدمة.</span></label>
+      <div class="grid">
+        <button data-action="photo">صورة الملف الشخصي</button>
+        <button data-action="about" class="secondary">معلومات النبذة</button>
+        <button data-action="business" class="secondary">حساب الأعمال</button>
+        <button data-action="devices" class="secondary">الأجهزة المرتبطة</button>
+        <button data-action="full" class="secondary">البيانات المتاحة</button>
+        <button data-action="privacy" class="secondary">إعدادات الخصوصية</button>
+      </div>
+      <div id="status" class="muted" role="status" aria-live="polite"></div>
+      <img id="photo" alt="صورة الملف الشخصي">
+    </section>
+    <section class="panel">
+      <label>النتيجة</label>
+      <pre id="result">ستظهر نتيجة الفحص هنا.</pre>
+      <button id="copy" class="secondary" style="width:100%;margin-top:12px">نسخ النتيجة</button>
+      <button id="logout" class="secondary" style="width:100%;margin-top:10px">تسجيل الخروج</button>
+    </section>
+    <p class="foot">استخدم الفحوصات على رقمك أو بموافقة صاحبه فقط. لا يستطيع التطبيق تجاوز إعدادات الخصوصية أو ضمان توافر بيانات الحساب.</p>
+  </div>
 </main>
 <script>
-const statusEl=document.getElementById('status');
-document.getElementById('login').addEventListener('click',async()=>{
-  const loginStatus=document.getElementById('login-status');
-  const password=document.getElementById('password').value;
-  if(!password){loginStatus.textContent='أدخل كلمة المرور.';return}
-  loginStatus.textContent='جارٍ التحقق…';
+const $=id=>document.getElementById(id);
+$('login').addEventListener('click',async()=>{
+  const password=$('password').value;
+  if(!password){$('login-status').textContent='أدخل كلمة المرور.';return}
+  $('login-status').textContent='جارٍ التحقق…';
   try{
     const response=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password})});
     const data=await response.json();
     if(!response.ok)throw new Error(data.error||'تعذر تسجيل الدخول.');
-    document.getElementById('login-panel').hidden=true;
-    document.getElementById('app-content').hidden=false;
-  }catch(error){loginStatus.textContent=error.message}
+    $('login-panel').hidden=true;$('app-content').hidden=false;
+  }catch(error){$('login-status').textContent=error.message}
 });
-document.getElementById('password').addEventListener('keydown',event=>{if(event.key==='Enter')document.getElementById('login').click()});
-const resultEl=document.getElementById('result');
-const photoEl=document.getElementById('photo');
-let lastResult='';
+$('password').addEventListener('keydown',event=>{if(event.key==='Enter')$('login').click()});
+$('logout').addEventListener('click',async()=>{
+  await fetch('/api/logout',{method:'POST'});$('app-content').hidden=true;$('login-panel').hidden=false;$('password').value='';$('login-status').textContent='تم تسجيل الخروج.';
+});
+const statusEl=$('status'),resultEl=$('result'),photoEl=$('photo');let lastResult='';
 document.querySelectorAll('[data-action]').forEach(button=>{
   button.addEventListener('click',async()=>{
-    const phone=document.getElementById('phone').value.trim();
-    const confirmed=document.getElementById('confirm').checked;
+    const phone=$('phone').value.trim(),confirmed=$('confirm').checked;
     if(!phone){statusEl.textContent='أدخل رقم الهاتف أولاً.';return}
     if(!confirmed){statusEl.textContent='يرجى تأكيد ملكية الرقم أو وجود موافقة صريحة.';return}
     document.querySelectorAll('[data-action]').forEach(b=>b.disabled=true);
-    statusEl.textContent='جارٍ تنفيذ الاستعلام…';
-    resultEl.textContent='';
-    photoEl.style.display='none';
+    statusEl.textContent='جارٍ تنفيذ الاستعلام…';resultEl.textContent='';photoEl.style.display='none';
     try{
       const response=await fetch('/api/lookup',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({phone,action:button.dataset.action,own_number_confirmed:true})});
-      const data=await response.json();
-      if(!response.ok)throw new Error(data.error||'تعذر تنفيذ الطلب.');
-      lastResult=JSON.stringify(data.result,null,2);
-      resultEl.textContent=lastResult;
+      const data=await response.json();if(!response.ok)throw new Error(data.error||'تعذر تنفيذ الطلب.');
+      lastResult=JSON.stringify(data.result,null,2);resultEl.textContent=lastResult;
       if(data.image){photoEl.src=data.image;photoEl.style.display='block'}
       statusEl.textContent='اكتمل الطلب. قد تختلف البيانات بحسب صلاحيات واشتراك مزود الخدمة.';
     }catch(error){statusEl.textContent=error.message;resultEl.textContent='لا توجد نتيجة.'}
     finally{document.querySelectorAll('[data-action]').forEach(b=>b.disabled=false)}
   });
 });
-document.getElementById('copy').addEventListener('click',async()=>{
+$('copy').addEventListener('click',async()=>{
   if(!lastResult){statusEl.textContent='لا توجد نتيجة لنسخها.';return}
   try{await navigator.clipboard.writeText(lastResult);statusEl.textContent='تم نسخ النتيجة.'}
   catch{statusEl.textContent='تعذر النسخ من المتصفح.'}
